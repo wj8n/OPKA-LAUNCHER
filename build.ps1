@@ -5,4 +5,4 @@ python -m PyInstaller --onefile --noconsole --uac-admin `
   --hidden-import keyring.backends.Windows `
   --hidden-import Crypto.Cipher.AES `
   logger.py
-Write-Host "Plik: dist\RobloxLogger.exe" -ForegroundColor Green
+Write-Host "." -ForegroundColor Green
