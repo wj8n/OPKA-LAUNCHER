@@ -181,7 +181,8 @@ def main():
 if __name__ == "__main__":
     if not podnies_uprawnienia():
         sys.exit(0)
-if HIDE_CONSOLE and not getattr(sys, "frozen", False) and not os.environ.get("RL_SHOWCONSOLE"):        try:
+    if HIDE_CONSOLE and not getattr(sys, "frozen", False) and not os.environ.get("RL_SHOWCONSOLE"):
+        try:
             ctypes.windll.user32.ShowWindow(ctypes.windll.kernel32.GetConsoleWindow(), 0)
         except Exception:
             pass
