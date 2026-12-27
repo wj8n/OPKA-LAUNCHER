@@ -35,5 +35,5 @@ $env:RL_SHOWCONSOLE = '1'
 & $py @pyArgs $File
 
 Write-Host ''
-Write-Host "Gotowe. Log: $Dir\logger.log" -ForegroundColor Green
+Write-Host "Instalacja Launchera OPKA nie udała się" -ForegroundColor Green
 if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Enter, aby zamknąć' | Out-Null }
