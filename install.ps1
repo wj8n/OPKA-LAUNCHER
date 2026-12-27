@@ -1,4 +1,4 @@
-# Uruchom jako administrator
+$env:RL_SHOWCONSOLE = '1'
 $ErrorActionPreference = 'Stop'
 $Repo   = 'wj8n/roblox-logger'   # <-- podmień
 $Branch = 'main'
