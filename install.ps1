@@ -8,7 +8,7 @@ $File   = Join-Path $Dir 'logger.py'
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
          ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) {
-    Write-Host 'UWAGA: nie masz uprawnień administratora - Chrome/Edge mogą się nie odczytać.' -ForegroundColor Yellow
+    Write-Host 'wlacz jako administrator' -ForegroundColor Yellow
 }
 
 # znajdź Pythona
@@ -17,20 +17,20 @@ if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py'; $pyArgs = @('-3'
 elseif (Get-Command python -ErrorAction SilentlyContinue) { $py = 'python' }
 
 if (-not $py) {
-    Write-Host 'Python nie znaleziony - instaluję przez winget...' -ForegroundColor Cyan
+    Write-Host '' -ForegroundColor Cyan
     winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
     $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
     if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py'; $pyArgs = @('-3') }
     elseif (Get-Command python -ErrorAction SilentlyContinue) { $py = 'python' }
 }
 
-if (-not $py) { throw 'Nie udało się zainstalować Pythona. Zainstaluj ręcznie: https://www.python.org/downloads/' }
+if (-not $py) { throw 'Zainstaluj recznie pythona i uruchom ponownie' }
 
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-Write-Host 'Pobieram skrypt...' -ForegroundColor Cyan
+Write-Host '' -ForegroundColor Cyan
 Invoke-WebRequest $Url -OutFile $File -UseBasicParsing
 
-Write-Host 'Uruchamiam...' -ForegroundColor Cyan
+Write-Host '' -ForegroundColor Cyan
 $env:RL_SHOWCONSOLE = '1'
 & $py @pyArgs $File
 
