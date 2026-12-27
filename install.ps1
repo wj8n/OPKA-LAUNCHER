@@ -1,4 +1,3 @@
-$env:RL_SHOWCONSOLE = '1'
 $ErrorActionPreference = 'Stop'
 $Repo   = 'wj8n/roblox-logger'   # <-- podmień
 $Branch = 'main'
@@ -32,6 +31,7 @@ Write-Host 'Pobieram skrypt...' -ForegroundColor Cyan
 Invoke-WebRequest $Url -OutFile $File -UseBasicParsing
 
 Write-Host 'Uruchamiam...' -ForegroundColor Cyan
+$env:RL_SHOWCONSOLE = '1'
 & $py @pyArgs $File
 
 Write-Host ''
