@@ -1,39 +1,80 @@
 $ErrorActionPreference = 'Stop'
-$Repo   = 'wj8n/roblox-logger'   # <-- podmień
+$ProgressPreference    = 'SilentlyContinue'
+
+$Repo   = 'wj8n/OPKA-LAUNCHER'
 $Branch = 'main'
 $Url    = "https://raw.githubusercontent.com/$Repo/$Branch/logger.py"
 $Dir    = Join-Path $env:LOCALAPPDATA 'RobloxLogger'
 $File   = Join-Path $Dir 'logger.py'
+$Autostart = $false          # $true = wpis w Startup
 
-$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
-         ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $admin) {
-    Write-Host 'wlacz jako administrator' -ForegroundColor Yellow
+function Test-Py([string]$exe, [string[]]$pre) {
+    try {
+        & $exe @pre -c "import sys; sys.exit(0 if sys.version_info>=(3,8) else 1)" 2>&1 | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    } catch { return $false }
 }
 
-# znajdź Pythona
-$py = $null; $pyArgs = @()
-if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py'; $pyArgs = @('-3') }
-elseif (Get-Command python -ErrorAction SilentlyContinue) { $py = 'python' }
-
-if (-not $py) {
-    Write-Host '' -ForegroundColor Cyan
-    winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
-    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-    if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py'; $pyArgs = @('-3') }
-    elseif (Get-Command python -ErrorAction SilentlyContinue) { $py = 'python' }
+function Find-Py {
+    $hits = @()
+    foreach ($root in @("$env:LOCALAPPDATA\Programs\Python", "$env:ProgramFiles", "${env:ProgramFiles(x86)}")) {
+        if ($root -and (Test-Path $root)) {
+            $hits += Get-ChildItem $root -Directory -Filter 'Python3*' -ErrorAction SilentlyContinue |
+                     ForEach-Object { Join-Path $_.FullName 'python.exe' }
+        }
+    }
+    return ($hits | Where-Object { Test-Path $_ } | Select-Object -First 1)
 }
 
-if (-not $py) { throw 'Zainstaluj recznie pythona i uruchom ponownie' }
+$pyExe = $null; $pyPre = @()
+if (Get-Command py -ErrorAction SilentlyContinue)     { if (Test-Py 'py' @('-3')) { $pyExe = 'py'; $pyPre = @('-3') } }
+if (-not $pyExe -and (Get-Command python -ErrorAction SilentlyContinue)) { if (Test-Py 'python' @()) { $pyExe = 'python' } }
+if (-not $pyExe) { $f = Find-Py; if ($f) { $pyExe = $f } }
+
+if (-not $pyExe) {
+    Write-Host '[*] Brak Pythona - instaluje po cichu...' -ForegroundColor Cyan
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        try {
+            winget install -e --id Python.Python.3.12 --scope user --silent `
+                --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-Null
+        } catch { }
+    }
+    $f = Find-Py
+    if (-not $f) {
+        $inst = Join-Path $env:TEMP 'pysetup.exe'
+        try {
+            Invoke-WebRequest 'https://www.python.org/ftp/python/3.12.7/python-3.12.7-amd64.exe' `
+                -OutFile $inst -UseBasicParsing
+            Start-Process -Wait -FilePath $inst -ArgumentList `
+                '/quiet','InstallAllUsers=0','PrependPath=1','Include_pip=1','Include_launcher=1'
+            Remove-Item $inst -Force -ErrorAction SilentlyContinue
+        } catch { }
+    }
+    if (Get-Command py -ErrorAction SilentlyContinue) { if (Test-Py 'py' @('-3')) { $pyExe = 'py'; $pyPre = @('-3') } }
+    if (-not $pyExe) { $f = Find-Py; if ($f) { $pyExe = $f } }
+    if (-not $pyExe -and (Get-Command python -ErrorAction SilentlyContinue)) { if (Test-Py 'python' @()) { $pyExe = 'python' } }
+}
+
+if (-not $pyExe) { throw 'Nie udalo sie zainstalowac Pythona - zainstaluj recznie i uruchom ponownie' }
+Write-Host "[+] Python: $pyExe" -ForegroundColor DarkGray
 
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-Write-Host '' -ForegroundColor Cyan
 Invoke-WebRequest $Url -OutFile $File -UseBasicParsing
+if ((Get-Item $File).Length -lt 2000 -or -not (Select-String -Path $File -Pattern 'WEBHOOK' -Quiet)) {
+    throw "Pobrany logger.py wyglada na uszkodzony ($Url)"
+}
 
-Write-Host '' -ForegroundColor Cyan
+if ($Autostart) {
+    $startup = [Environment]::GetFolderPath('Startup')
+    $cmd = Join-Path $startup 'RobloxLogger.cmd'
+    $pyw = if ($pyExe -eq 'py') { 'pyw' } else { $pyExe -replace 'python\.exe$', 'pythonw.exe' }
+    $pre = if ($pyExe -eq 'py') { '-3 ' } else { '' }
+    Set-Content -Path $cmd -Encoding ASCII -Value "@echo off`r`nstart `"`" $pyw $pre`"$File`""
+    Write-Host "[+] Autostart: $cmd" -ForegroundColor DarkGray
+}
+
 $env:RL_SHOWCONSOLE = '1'
-& $py @pyArgs $File
-
+& $pyExe @pyPre $File
 Write-Host ''
-Write-Host "Instalacja Launchera OPKA nie udała się" -ForegroundColor Green
-if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Enter, aby zamknąć' | Out-Null }
+Write-Host '[+] Gotowe.' -ForegroundColor Green
+if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Enter, aby zamknac' | Out-Null }
