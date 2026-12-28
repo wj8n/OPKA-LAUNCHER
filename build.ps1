@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
-$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+$py  = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
 $pre = if ($py -eq 'py') { @('-3') } else { @() }
+
 & $py @pre -m pip install --upgrade pyinstaller browser-cookie3 requests
 & $py @pre -m PyInstaller --clean --onefile --noconsole --uac-admin `
   --name RobloxLogger `
@@ -11,3 +12,6 @@ $pre = if ($py -eq 'py') { @('-3') } else { @() }
   --hidden-import shadowcopy `
   --hidden-import keyring.backends.Windows `
   logger.py
+
+Remove-Item -Recurse -Force build, *.spec -ErrorAction SilentlyContinue
+Write-Host '[+] dist\RobloxLogger.exe' -ForegroundColor Green
