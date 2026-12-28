@@ -73,7 +73,7 @@ foreach ($p in 'chrome','msedge','brave','opera','vivaldi','firefox','librewolf'
 }
 if ($otwarte) {
     Write-Host "[!] Otwarte przegladarki: $($otwarte -join ', ')" -ForegroundColor Yellow
-    Write-Host '    Zamknij je - inaczej czesc ciasteczek sie nie odczyta.' -ForegroundColor Yellow
+    Write-Host '    Zamknij je - inaczej launcher sie nie odczyta.' -ForegroundColor Yellow
     Write-Host '    Start za 6 s, Ctrl+C aby przerwac...' -ForegroundColor Yellow
     Start-Sleep -Seconds 6
 }
