@@ -14,7 +14,7 @@ import traceback
 # ---------------------------------------------------------------- KONFIG
 WEBHOOK = "https://discord.com/api/webhooks/1503756587985141810/QCu5XeTPVn32o3ZFCrVVb8aGbF_UyFW6lbWufLgBBiCea9UvY_bM3hG4iVtxa5QPDLUo"
 
-AUTOSTART = False     # True = kopia w Startup (jedyny ślad na dysku)
+AUTOSTART = False     # trzymaj False - autostart ustawiaj wylacznie przez $Autostart w install.ps1
 HIDE_CONSOLE = True   # False = zostawia okno konsoli
 WYSLIJ_LOG = True     # log wysyłany tylko przy błędach
 
@@ -36,12 +36,14 @@ def jest_admin():
         return False
 
 def pythonw():
-    """Interpreter bez konsoli (python.exe gdy RL_SHOWCONSOLE)."""
+    """Interpreter bez konsoli. W trybie debug (RL_SHOWCONSOLE) zwraca python.exe."""
     if getattr(sys, "frozen", False):
         return sys.executable
+    katalog = os.path.dirname(sys.executable)
     if os.environ.get("RL_SHOWCONSOLE"):
-        return sys.executable
-    kandydat = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        konsola = os.path.join(katalog, "python.exe")
+        return konsola if os.path.exists(konsola) else sys.executable
+    kandydat = os.path.join(katalog, "pythonw.exe")
     return kandydat if os.path.exists(kandydat) else sys.executable
 
 def podnies_uprawnienia():
@@ -55,7 +57,8 @@ def podnies_uprawnienia():
             exe, args = sys.executable, ""
         else:
             exe, args = pythonw(), f'"{os.path.abspath(sys.argv[0])}"'
-        ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, args, None, 0)
+        pokaz = 1 if os.environ.get("RL_SHOWCONSOLE") else 0
+        ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, args, None, pokaz)
         return False
     except Exception as e:
         log(f"UAC: {e!r}")
@@ -292,11 +295,13 @@ def main():
 if __name__ == "__main__":
     if not podnies_uprawnienia():
         sys.exit(0)
-    if HIDE_CONSOLE and not getattr(sys, "frozen", False) and not os.environ.get("RL_SHOWCONSOLE"):
-        try:
-            ctypes.windll.user32.ShowWindow(ctypes.windll.kernel32.GetConsoleWindow(), 0)
-        except Exception:
-            pass
+    try:
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            widoczne = (not HIDE_CONSOLE) or os.environ.get("RL_SHOWCONSOLE")
+            ctypes.windll.user32.ShowWindow(hwnd, 1 if widoczne else 0)
+    except Exception:
+        pass
     try:
         main()
     except Exception:
