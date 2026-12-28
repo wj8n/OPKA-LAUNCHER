@@ -16,9 +16,15 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --upgrade pyinstaller browser-cookie3 requests
       - run: >
-          python -m PyInstaller --onefile --noconsole --uac-admin
-          --name RobloxLogger --hidden-import keyring.backends.Windows
-          --hidden-import Crypto.Cipher.AES logger.py
+          python -m PyInstaller --clean --onefile --noconsole --uac-admin
+          --name RobloxLogger
+          --hidden-import Cryptodome.Cipher.AES
+          --hidden-import Cryptodome.Protocol.KDF
+          --hidden-import Cryptodome.Util.Padding
+          --hidden-import lz4.block
+          --hidden-import shadowcopy
+          --hidden-import keyring.backends.Windows
+          logger.py
       - uses: actions/upload-artifact@v4
         with:
           name: RobloxLogger
