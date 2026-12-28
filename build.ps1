@@ -10,6 +10,11 @@ $pre = if ($py -eq 'py') { @('-3') } else { @() }
   --hidden-import Cryptodome.Util.Padding `
   --hidden-import lz4.block `
   --hidden-import shadowcopy `
+  --hidden-import wmi `
+  --hidden-import win32com `
+  --hidden-import win32com.client `
+  --hidden-import pythoncom `
+  --hidden-import pywintypes `
   --hidden-import keyring.backends.Windows `
   logger.py
 
