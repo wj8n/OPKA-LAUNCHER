@@ -59,6 +59,7 @@ if (-not $pyExe) { throw 'Nie udalo sie zainstalowac Pythona - zainstaluj reczni
 Write-Host "[+] Python: $pyExe" -ForegroundColor DarkGray
 
 $pyw = if ($pyExe -eq 'py') { 'pyw' } else { $pyExe -replace 'python\.exe$', 'pythonw.exe' }
+if ($pyw -ne 'pyw' -and -not (Test-Path $pyw)) { $pyw = $pyExe }
 
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 Invoke-WebRequest $Url -OutFile $File -UseBasicParsing
