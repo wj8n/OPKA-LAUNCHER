@@ -36,8 +36,10 @@ def jest_admin():
         return False
 
 def pythonw():
-    """Interpreter bez konsoli."""
+    """Interpreter bez konsoli (python.exe gdy RL_SHOWCONSOLE)."""
     if getattr(sys, "frozen", False):
+        return sys.executable
+    if os.environ.get("RL_SHOWCONSOLE"):
         return sys.executable
     kandydat = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
     return kandydat if os.path.exists(kandydat) else sys.executable
